@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1b5e20">
+<title>DSK WhatsApp Controller</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,"Noto Sans Bengali","Kalpurush",sans-serif;background:#e8f5e9;margin:0;padding:12px;max-width:760px;margin:0 auto}
+.top{background:#1b5e20;color:#fff;padding:16px;border-radius:14px;text-align:center}
+.top img{width:96px;height:96px;border-radius:50%;border:4px solid #fff;object-fit:cover}
+.top h2{margin:8px 0 0}.top p{margin:4px 0 0;font-size:14px}
+.tabs{display:flex;gap:6px;margin-top:12px}
+.tab{flex:1;background:#fff;border:2px solid #1b5e20;padding:10px 2px;text-align:center;border-radius:10px;font-weight:bold;font-size:13px;cursor:pointer;user-select:none}
+.tab.active{background:#1b5e20;color:#fff}
+.subtabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.sub{background:#fff;border:1.5px solid #1b5e20;padding:7px 10px;border-radius:18px;font-size:13px;cursor:pointer}
+.sub.active{background:#2e7d32;color:#fff}
+.box{background:#fff;padding:14px;border-radius:14px;margin-top:12px}
+.chip{display:inline-block;background:#e8f5e9;border:1px solid #a5d6a7;padding:7px 10px;border-radius:20px;font-size:13px;margin:3px;cursor:pointer}
+textarea,input[type=text],input[type=number],input[type=tel],select{width:100%;border:1px solid #ccc;border-radius:10px;padding:10px;font-size:15px;font-family:inherit;margin-top:6px;background:#fff}
+textarea{height:90px;resize:vertical}
+button{width:100%;background:#1b5e20;color:#fff;border:none;padding:13px;border-radius:10px;font-size:15px;font-weight:bold;margin-top:10px;cursor:pointer;font-family:inherit}
+button.wa{background:#25d366;color:#073b1b}
+button.alt{background:#2e7d32}
+button.grey{background:#607d8b}
+button.red{background:#c62828}
+.row{display:flex;gap:8px}.row>*{flex:1}
+label{font-size:13px;color:#33691e;font-weight:bold;display:block;margin-top:10px}
+.small{font-size:12px;color:#666;text-align:center;margin-top:12px}
+.note{font-size:13px;background:#fff8e1;border:1px solid #ffe082;padding:10px;border-radius:10px;margin-top:10px;line-height:1.5}
+.rule{border:1px solid #c8e6c9;border-radius:12px;padding:10px;margin-top:10px;background:#fafff9}
+.sw{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px}
+.sw input{width:20px;height:20px}
+.contact{display:flex;align-items:center;gap:8px;border-bottom:1px solid #eee;padding:8px 0;font-size:14px}
+.contact span{flex:1}.contact button{width:auto;margin:0;padding:6px 12px;font-size:13px}
+.status{display:inline-block;padding:4px 10px;border-radius:12px;font-size:13px;font-weight:bold}
+.ok{background:#c8e6c9;color:#1b5e20}.bad{background:#ffcdd2;color:#b71c1c}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;display:none;z-index:9;max-width:90%;text-align:center}
+.hide{display:none}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <img src="data:image/jpeg;base64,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" alt="DSK">
+  <h2>DSK IT Officer</h2>
+  <p>WhatsApp Controller — রিপ্লাই বানাও, পাঠাও, অটো-রিপ্লাই</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="1">উত্তর</div>
+  <div class="tab" data-tab="2">কন্টাক্ট</div>
+  <div class="tab" data-tab="3">রুলস</div>
+  <div class="tab" data-tab="4">অটো</div>
+</div>
+
+<!-- ১. উত্তর -->
+<div id="p1">
+  <div class="box">
+    <div class="subtabs" id="cats"></div>
+    <div id="chips" style="margin-top:8px"></div>
+  </div>
+  <div class="box">
+    <b>শাখা থেকে আসা মেসেজ:</b>
+    <textarea id="input" placeholder="এখানে মেসেজ পেস্ট করেন..."></textarea>
+    <button id="btnMake">অটো রিপ্লাই বানাও</button>
+
+    <label>উত্তর (পাঠানোর আগে এডিট করা যাবে)</label>
+    <textarea id="output" style="height:130px" placeholder="উত্তর এখানে আসবে..."></textarea>
+
+    <label>কাকে পাঠাবেন (নম্বর, ঐচ্ছিক)</label>
+    <div class="row">
+      <input type="tel" id="phone" placeholder="01XXXXXXXXX">
+      <select id="contactSel"><option value="">কন্টাক্ট বাছাই</option></select>
+    </div>
+
+    <button class="wa" id="btnSend">WhatsApp এ পাঠাও</button>
+    <div class="row">
+      <button class="alt" id="btnWeb">WhatsApp Web (PC)</button>
+      <button class="grey" id="btnCopy">Copy</button>
+    </div>
+    <div class="small">নম্বর না দিলে WhatsApp নিজেই কন্টাক্ট বাছাই করতে দেবে। পাঠানোর বাটন WhatsApp এ ড্রাফট খুলে দেয়, শেষে আপনি Send চাপবেন।</div>
+  </div>
+</div>
+
+<!-- ২. কন্টাক্ট ও সেটিংস -->
+<div id="p2" class="hide">
+  <div class="box">
+    <b>শাখা / কন্টাক্ট</b>
+    <div class="row"><input type="text" id="cName" placeholder="নাম / শাখা"><input type="tel" id="cPhone" placeholder="নম্বর"></div>
+    <button id="btnAddContact">কন্টাক্ট যোগ করো</button>
+    <div id="contactList" style="margin-top:8px"></div>
+  </div>
+  <div class="box">
+    <b>সেটিংস</b>
+    <label>ডিফল্ট দেশের কোড (বাংলাদেশ = 880)</label>
+    <input type="tel" id="cc">
+    <div class="sw"><input type="checkbox" id="biz"><span>আমি WhatsApp Business ব্যবহার করি (Android এ)</span></div>
+  </div>
+</div>
+
+<!-- ৩. রুলস -->
+<div id="p3" class="hide">
+  <div class="box">
+    <b>রিপ্লাই রুলস</b>
+    <div class="small" style="text-align:left;margin-top:4px">মেসেজে কীওয়ার্ডের কোনো একটা পেলেই ওই রুলের উত্তর যাবে। উপরের রুল আগে মেলানো হয় (যেমন "ডে ব্যাক" অবশ্যই "ডে" এর আগে)।</div>
+    <div id="ruleList"></div>
+    <button id="btnAddRule">+ নতুন রুল</button>
+    <label>ফলব্যাক (কোনো রুল না মিললে)</label>
+    <textarea id="fallback"></textarea>
+    <button class="red" id="btnReset">ডিফল্ট রুলে ফেরো</button>
+  </div>
+  <div class="box">
+    <b>ব্যাকআপ / ট্রান্সফার</b>
+    <textarea id="bk" style="height:110px" placeholder="JSON এখানে দেখাবে / পেস্ট করবেন"></textarea>
+    <div class="row"><button class="alt" id="btnExport">ব্যাকআপ দেখাও</button><button class="grey" id="btnImport">ইমপোর্ট</button></div>
+  </div>
+</div>
+
+<!-- ৪. অটো -->
+<div id="p4" class="hide">
+  <div class="box" id="autoNo">
+    <b>অটো-রিপ্লাই</b>
+    <div class="note">এই ফিচার শুধু <b>Android APK</b> তে চলে। PC/ব্রাউজারে WhatsApp নিজে নিজে উত্তর দেওয়ার কোনো নিরাপদ উপায় নেই; সেখানে "উত্তর" ট্যাব থেকে বানিয়ে WhatsApp Web এ পাঠান।</div>
+  </div>
+  <div class="box hide" id="autoYes">
+    <b>অটো-রিপ্লাই (Android)</b>
+    <div style="margin-top:8px">নোটিফিকেশন অ্যাক্সেস: <span id="lstat" class="status bad">বন্ধ</span></div>
+    <button class="alt" id="btnAccess">নোটিফিকেশন অ্যাক্সেস সেটিংস খোলো</button>
+    <div class="sw"><input type="checkbox" id="aOn"><span><b>অটো-রিপ্লাই চালু</b></span></div>
+    <div class="sw"><input type="checkbox" id="aGrp"><span>গ্রুপ মেসেজেও উত্তর দাও (সাধারণত বন্ধ রাখাই ভালো)</span></div>
+    <div class="sw"><input type="checkbox" id="aFb"><span>কোনো রুল না মিললে ফলব্যাক উত্তর দাও</span></div>
+    <label>একই ব্যক্তিকে আবার উত্তর দেওয়ার আগে অপেক্ষা (মিনিট)</label>
+    <input type="number" id="aCool" min="1" max="1440">
+    <div class="note">যেভাবে কাজ করে: WhatsApp এর নোটিফিকেশনে যে "Reply" অপশন থাকে, অ্যাপ সেটাই ব্যবহার করে। তাই ফোনে নোটিফিকেশন চালু থাকতে হবে এবং ওই চ্যাট Mute করা থাকলে কাজ করবে না। শুধু কীওয়ার্ড মিললে (বা ফলব্যাক চালু থাকলে) উত্তর যাবে।<br>⚠️ প্রথমে নিজের অন্য নম্বর থেকে টেস্ট করুন। WhatsApp এর নিয়ম অনুযায়ী স্বয়ংক্রিয় মেসেজ নিয়ে ঝুঁকি থাকতে পারে, তাই ছোট পরিসরে ব্যবহার করুন।</div>
+  </div>
+</div>
+
+<div class="small">DSK - Dushtha Shasthya Kendra | IT Department</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='dsk_wa_cfg_v1';
+var CATS={1:'Microfin360',2:'Internal',3:'Hardware'};
+var SIGN='\n- আইটি অফিসার, DSK';
+var HI='আসসালামু আলাইকুম, ধন্যবাদ আপনার প্রশ্নের জন্য।\n';
+function R(id,cat,label,sample,keys,body){return {id:id,cat:cat,label:label,sample:sample,keys:keys,reply:HI+body+SIGN};}
+function defaults(){return {
+ rules:[
+  R('loan',1,'লোন পোস্টিং','লোন পোস্টিং হচ্ছে না',['লোন'],'লোন পোস্টিং সমস্যার জন্য ব্রাঞ্চের নাম, সদস্য আইডি, লোন কোড এবং Error এর স্ক্রিনশট পাঠাবেন।'),
+  R('saving',1,'সঞ্চয়','সঞ্চয় পোস্টিং Error',['সঞ্চয়'],'সঞ্চয় পোস্টিং এর জন্য সদস্য আইডি এবং Error এর স্ক্রিনশট পাঠাবেন।'),
+  R('rebate',1,'রিবেট','রিবেট পোস্টিং সমস্যা',['রিবেট'],'রিবেট পোস্টিং এর ক্ষেত্রে সদস্য আইডি, লোন কোড এবং রিবেটের পরিমাণটি পাঠাবেন।'),
+  R('dayback',1,'ডে ব্যাক','ডে ব্যাক করতে হবে',['ডে ব্যাক'],'ডে ব্যাক এর জন্য ব্রাঞ্চের নাম, কোন তারিখ থেকে ব্যাক করতে হবে এবং কারণটি লিখে পাঠাবেন।'),
+  R('dayclose',1,'ডে ক্লোজ','ডে ক্লোজ হচ্ছে না',['ডে'],'ডে-ক্লোজ করার আগে পেন্ডিং ভাউচার আছে কিনা জানাবেন।'),
+  R('pass',2,'পাসওয়ার্ড','পাসওয়ার্ড ভুলে গেছি',['পাসওয়ার্ড','password'],'আপনার ইউজার আইডি, নাম এবং ব্রাঞ্চের নামটি পাঠাবেন। আমি পাসওয়ার্ড রিসেট করে জানাচ্ছি।'),
+  R('salary',2,'বেতন ভাতা','বেতন ভাতা দেখতে পাচ্ছি না',['বেতন'],'বেতন ভাতা বিষয়ে আপনার পিন / আইডি নম্বর, মাসের নাম এবং সমস্যাটি লিখে পাঠাবেন।'),
+  R('leave',2,'ছুটি','ছুটির আবেদন করতে চাই',['ছুটি'],'ছুটির জন্য Internal Software এ Leave Application এ গিয়ে আবেদন করবেন।'),
+  R('noting',2,'নোটিং','নোটিং করতে পারছি না',['নোটিং'],'নোটিং এর ক্ষেত্রে কোন ফাইলে / কোন সদস্যের জন্য নোটিং করতে চান তা জানাবেন।'),
+  R('pc',3,'কম্পিউটার','কম্পিউটার চালু হচ্ছে না',['কম্পিউটার'],'কম্পিউটার চালু না হলে পাওয়ার ক্যাবল এবং মনিটর চেক করে জানাবেন।'),
+  R('printer',3,'প্রিন্টার','প্রিন্টার প্রিন্ট হচ্ছে না',['প্রিন্টার'],'প্রিন্টার সমস্যার জন্য প্রিন্টারের মডেল এবং Error মেসেজের ছবি পাঠাবেন।'),
+  R('net',3,'ইন্টারনেট','ইন্টারনেট চলছে না',['ইন্টারনেট','নেট'],'ইন্টারনেট সমস্যার জন্য ব্রাঞ্চের নাম এবং রাউটারে কোন লাইট জ্বলছে তা জানাবেন।'),
+  R('ups',3,'UPS','UPS সমস্যা',['ups'],'UPS সমস্যার জন্য ব্রাঞ্চের নাম এবং UPS এ কোন লাইট / বিপ শব্দ হচ্ছে তা জানাবেন।')
+ ],
+ fallback:HI+'আপনার বিষয়টি নোট করা হয়েছে। ব্রাঞ্চের নাম, সদস্য আইডি এবং সমস্যার স্ক্রিনশট পাঠাবেন।'+SIGN,
+ contacts:[],cc:'880',business:false,
+ auto:{enabled:false,replyGroups:false,useFallback:false,cooldownMin:10}
+};}
+
+var cfg=load(), curCat=1, B=window.AndroidBridge||null;
+function load(){try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s),d=defaults();for(var k in d){if(o[k]===undefined)o[k]=d[k];}o.auto=Object.assign(d.auto,o.auto||{});return o;}}catch(e){}return defaults();}
+var pushT=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}clearTimeout(pushT);pushT=setTimeout(push,300);}
+function push(){if(!B||!B.setConfig)return;try{B.setConfig(JSON.stringify({enabled:!!cfg.auto.enabled,replyGroups:!!cfg.auto.replyGroups,useFallback:!!cfg.auto.useFallback,cooldownSec:Math.max(1,+cfg.auto.cooldownMin||10)*60,fallback:cfg.fallback,rules:cfg.rules.filter(function(r){return r.keys&&r.keys.length;}).map(function(r){return {keys:r.keys,reply:r.reply};})}));}catch(e){}}
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var tt=null;
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(function(){t.style.display='none';},2600);}
+
+/* ---------- রিপ্লাই ইঞ্জিন ---------- */
+function findReply(text){
+  var t=String(text||'').toLowerCase();
+  for(var i=0;i<cfg.rules.length;i++){var r=cfg.rules[i];
+    for(var j=0;j<r.keys.length;j++){var k=String(r.keys[j]).trim().toLowerCase();if(k&&t.indexOf(k)>-1)return r.reply;}}
+  return cfg.fallback;
+}
+function makeReply(){var v=$('input').value.trim();if(!v){toast('আগে মেসেজ লিখুন বা চিপ চাপুন');return;}$('output').value=findReply(v);}
+
+/* ---------- ফোন নম্বর ---------- */
+function normPhone(p){
+  var bn='০১২৩৪৫৬৭৮৯',s=String(p||'').replace(/[০-৯]/g,function(c){return bn.indexOf(c);});
+  var d=s.replace(/\D/g,'');if(!d)return '';
+  if(d.indexOf('00')===0)d=d.slice(2);
+  else if(d.charAt(0)==='0')d=String(cfg.cc||'880').replace(/\D/g,'')+d.slice(1);
+  return d;
+}
+
+/* ---------- পাঠানো / কপি ---------- */
+function needText(){var t=$('output').value.trim();if(!t)toast('আগে উত্তর বানান');return t;}
+function sendWA(){
+  var t=needText();if(!t)return;var p=normPhone($('phone').value);
+  if(B&&B.openWhatsApp){try{B.openWhatsApp(p,t,!!cfg.business);return;}catch(e){}}
+  window.open('https://wa.me/'+p+'?text='+encodeURIComponent(t),'_blank');
+}
+function sendWeb(){
+  var t=needText();if(!t)return;var p=normPhone($('phone').value);
+  if(!p){toast('WhatsApp Web এর জন্য নম্বর দিন');return;}
+  var u='https://web.whatsapp.com/send?phone='+p+'&text='+encodeURIComponent(t);
+  if(B&&B.openUrl){try{B.openUrl(u);return;}catch(e){}}
+  window.open(u,'_blank');
+}
+function copyTxt(){
+  var t=needText();if(!t)return;
+  function done(){toast('কপি হয়ে গেছে! এখন WhatsApp এ পেস্ট করুন');}
+  if(B&&B.copy){try{B.copy(t);done();return;}catch(e){}}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,fallbackCopy);}else fallbackCopy();
+  function fallbackCopy(){var o=$('output');o.focus();o.select();try{document.execCommand('copy');done();}catch(e){toast('কপি হয়নি, নিজে সিলেক্ট করে কপি করুন');}}
+}
+
+/* ---------- UI: ট্যাব ---------- */
+function showTab(n){
+  for(var i=1;i<=4;i++){$('p'+i).classList.toggle('hide',i!==n);}
+  var ts=document.querySelectorAll('.tab');for(var k=0;k<ts.length;k++)ts[k].classList.toggle('active',+ts[k].getAttribute('data-tab')===n);
+  if(n===4)refreshAuto();
+}
+function renderCats(){
+  var h='';for(var c in CATS)h+='<div class="sub'+(+c===curCat?' active':'')+'" data-cat="'+c+'">'+(c+'. '+CATS[c])+'</div>';
+  $('cats').innerHTML=h;
+  var ch='';cfg.rules.forEach(function(r,i){if(+r.cat===curCat)ch+='<span class="chip" data-i="'+i+'">'+esc(r.label)+'</span>';});
+  $('chips').innerHTML=ch||'<span class="small">এই ক্যাটাগরিতে রুল নেই</span>';
+}
+
+/* ---------- কন্টাক্ট ---------- */
+function renderContacts(){
+  var l=$('contactList'),h='';
+  cfg.contacts.forEach(function(c,i){h+='<div class="contact"><span><b>'+esc(c.n)+'</b> — '+esc(c.p)+'</span><button class="alt" data-use="'+i+'">ব্যবহার</button><button class="red" data-del="'+i+'">✕</button></div>';});
+  l.innerHTML=h||'<div class="small">কোনো কন্টাক্ট নেই</div>';
+  var s=$('contactSel'),o='<option value="">কন্টাক্ট বাছাই</option>';
+  cfg.contacts.forEach(function(c,i){o+='<option value="'+i+'">'+esc(c.n)+'</option>';});
+  s.innerHTML=o;
+}
+
+/* ---------- রুল এডিটর ---------- */
+function renderRules(){
+  var h='';
+  cfg.rules.forEach(function(r,i){
+    var opts='';for(var c in CATS)opts+='<option value="'+c+'"'+(+c===+r.cat?' selected':'')+'>'+CATS[c]+'</option>';
+    h+='<div class="rule">'
+     +'<div class="row"><select data-i="'+i+'" data-f="cat">'+opts+'</select><input type="text" data-i="'+i+'" data-f="label" value="'+esc(r.label)+'" placeholder="চিপের নাম"></div>'
+     +'<label>কীওয়ার্ড (কমা দিয়ে আলাদা)</label><input type="text" data-i="'+i+'" data-f="keys" value="'+esc(r.keys.join(', '))+'">'
+     +'<label>উত্তর</label><textarea data-i="'+i+'" data-f="reply">'+esc(r.reply)+'</textarea>'
+     +'<div class="row"><button class="grey" data-up="'+i+'">↑ উপরে</button><button class="grey" data-dn="'+i+'">↓ নিচে</button><button class="red" data-rm="'+i+'">মুছো</button></div></div>';
+  });
+  $('ruleList').innerHTML=h;$('fallback').value=cfg.fallback;
+}
+
+/* ---------- অটো ---------- */
+function refreshAuto(){
+  var yes=!!(B&&B.setConfig);$('autoNo').classList.toggle('hide',yes);$('autoYes').classList.toggle('hide',!yes);
+  if(!yes)return;
+  var on=false;try{on=!!B.isListenerEnabled();}catch(e){}
+  var s=$('lstat');s.textContent=on?'চালু':'বন্ধ';s.className='status '+(on?'ok':'bad');
+  $('aOn').checked=!!cfg.auto.enabled;$('aGrp').checked=!!cfg.auto.replyGroups;$('aFb').checked=!!cfg.auto.useFallback;$('aCool').value=cfg.auto.cooldownMin;
+}
+
+/* ---------- ইভেন্ট ---------- */
+document.querySelector('.tabs').addEventListener('click',function(e){var t=e.target.closest('.tab');if(t)showTab(+t.getAttribute('data-tab'));});
+$('cats').addEventListener('click',function(e){var t=e.target.closest('.sub');if(t){curCat=+t.getAttribute('data-cat');renderCats();}});
+$('chips').addEventListener('click',function(e){var t=e.target.closest('.chip');if(!t)return;var r=cfg.rules[+t.getAttribute('data-i')];$('input').value=r.sample||r.label;makeReply();});
+$('btnMake').onclick=makeReply;$('btnSend').onclick=sendWA;$('btnWeb').onclick=sendWeb;$('btnCopy').onclick=copyTxt;
+$('contactSel').onchange=function(){var v=this.value;if(v!=='')$('phone').value=cfg.contacts[+v].p;};
+
+$('btnAddContact').onclick=function(){var n=$('cName').value.trim(),p=$('cPhone').value.trim();if(!n||!normPhone(p)){toast('নাম ও সঠিক নম্বর দিন');return;}cfg.contacts.push({n:n,p:p});$('cName').value='';$('cPhone').value='';save();renderContacts();};
+$('contactList').addEventListener('click',function(e){
+  var u=e.target.getAttribute('data-use'),d=e.target.getAttribute('data-del');
+  if(u!==null){$('phone').value=cfg.contacts[+u].p;showTab(1);toast('নম্বর বসানো হয়েছে');}
+  if(d!==null){cfg.contacts.splice(+d,1);save();renderContacts();}
+});
+$('cc').value=cfg.cc;$('cc').oninput=function(){cfg.cc=this.value.replace(/\D/g,'')||'880';save();};
+$('biz').checked=!!cfg.business;$('biz').onchange=function(){cfg.business=this.checked;save();};
+
+function onRuleEdit(e){
+  var i=e.target.getAttribute('data-i'),f=e.target.getAttribute('data-f');if(i===null||!f)return;var r=cfg.rules[+i];
+  if(f==='keys')r.keys=e.target.value.split(',').map(function(x){return x.trim();}).filter(Boolean);
+  else if(f==='cat')r.cat=+e.target.value;
+  else{r[f]=e.target.value;if(f==='label')r.sample=e.target.value;}
+  save();renderCats();
+}
+$('ruleList').addEventListener('input',onRuleEdit);$('ruleList').addEventListener('change',onRuleEdit);
+$('ruleList').addEventListener('click',function(e){
+  var a=e.target,up=a.getAttribute('data-up'),dn=a.getAttribute('data-dn'),rm=a.getAttribute('data-rm'),L=cfg.rules,i;
+  if(up!==null){i=+up;if(i>0){var t=L[i];L[i]=L[i-1];L[i-1]=t;}}
+  else if(dn!==null){i=+dn;if(i<L.length-1){var t2=L[i];L[i]=L[i+1];L[i+1]=t2;}}
+  else if(rm!==null){if(!confirm('রুলটি মুছবেন?'))return;L.splice(+rm,1);}
+  else return;
+  save();renderRules();renderCats();
+});
+$('btnAddRule').onclick=function(){cfg.rules.push({id:'r'+Date.now(),cat:curCat,label:'নতুন রুল',sample:'নতুন রুল',keys:['কীওয়ার্ড'],reply:HI+'এখানে উত্তর লিখুন।'+SIGN});save();renderRules();renderCats();toast('নিচে নতুন রুল যোগ হয়েছে');};
+$('fallback').oninput=function(){cfg.fallback=this.value;save();};
+$('btnReset').onclick=function(){if(!confirm('সব রুল ডিফল্টে ফিরবে (কন্টাক্ট থাকবে)। নিশ্চিত?'))return;var d=defaults();cfg.rules=d.rules;cfg.fallback=d.fallback;save();renderRules();renderCats();};
+$('btnExport').onclick=function(){$('bk').value=JSON.stringify({rules:cfg.rules,fallback:cfg.fallback,contacts:cfg.contacts},null,1);};
+$('btnImport').onclick=function(){try{var o=JSON.parse($('bk').value);if(!Array.isArray(o.rules))throw 0;
+  cfg.rules=o.rules.map(function(r){return {id:String(r.id||Math.random()),cat:+r.cat||1,label:String(r.label||''),sample:String(r.sample||r.label||''),keys:(Array.isArray(r.keys)?r.keys:[]).map(String),reply:String(r.reply||'')};});
+  if(typeof o.fallback==='string')cfg.fallback=o.fallback;if(Array.isArray(o.contacts))cfg.contacts=o.contacts.map(function(c){return {n:String(c.n||''),p:String(c.p||'')};});
+  save();renderRules();renderCats();renderContacts();toast('ইমপোর্ট হয়েছে');}catch(e){toast('JSON ঠিক নেই');}};
+
+$('btnAccess').onclick=function(){try{B.openListenerSettings();}catch(e){}};
+$('aOn').onchange=function(){cfg.auto.enabled=this.checked;save();if(this.checked&&B&&!B.isListenerEnabled())toast('আগে নোটিফিকেশন অ্যাক্সেস চালু করুন');};
+$('aGrp').onchange=function(){cfg.auto.replyGroups=this.checked;save();};
+$('aFb').onchange=function(){cfg.auto.useFallback=this.checked;save();};
+$('aCool').onchange=function(){cfg.auto.cooldownMin=Math.min(1440,Math.max(1,+this.value||10));this.value=cfg.auto.cooldownMin;save();};
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!$('p4').classList.contains('hide'))refreshAuto();});
+
+renderCats();renderContacts();renderRules();push();
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){});}
+})();
+</script>
+</body>
+</html>
